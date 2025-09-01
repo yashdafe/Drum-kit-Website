@@ -1,0 +1,448 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cute Drum Kit</title>
+    <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <h1>🎺 Cute Drum Kit 🎺</h1>
+
+  <div class="drum-image-container">
+    <img src="./drumkit.png" class="drum-image" id="drum-img" alt="Drum Kit" />
+
+    <div class="drum-overlay snare" data-sound="snare"></div>
+    <div class="drum-overlay kick" data-sound="kick"></div>
+    <div class="drum-overlay tom1" data-sound="tom1"></div>
+    <div class="drum-overlay tom2" data-sound="tom2"></div>
+    <div class="drum-overlay crash" data-sound="crash"></div>
+    <div class="drum-overlay hihat" data-sound="hihat"></div>
+  </div>
+
+  <script>
+    const audioMap = {
+      snare: 'sounds/snare.mp3',
+      kick: 'sounds/kick-bass.mp3',
+      tom1: 'sounds/tom-1.mp3',
+      tom2: 'sounds/tom-2.mp3',
+      crash: 'sounds/crash.mp3',
+      hihat: 'sounds/hihat.mp3'
+    };
+
+    const overlays = document.querySelectorAll('.drum-overlay');
+
+    overlays.forEach((el) => {
+      el.addEventListener('click', () => {
+        const sound = el.dataset.sound;
+        playSound(sound);
+        animateOverlay(el);
+      });
+    });
+
+    function playSound(soundName) {
+      const sound = audioMap[soundName];
+      if (sound) new Audio(sound).play();
+    }
+
+    function animateOverlay(element) {
+      element.classList.add('active');
+      setTimeout(() => element.classList.remove('active'), 200);
+    }
+  </script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Play the Drums — Interactive Image Kit</title>
+  <style>
+    :root{
+      --bg-1:#0c0f14; /* deep space */
+      --bg-2:#171c24; /* card */
+      --txt:#e9edf1;
+      --accent:#7dd3fc; /* cyan */
+      --accent-2:#a78bfa; /* violet */
+      --ring: 0 0 0 2px rgba(255,255,255,.25), 0 10px 30px rgba(0,0,0,.45);
+    }
+
+    /* --- Basic reset --- */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--txt);
+      font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 700px at 30% 10%, #101623 0%, #0f1420 35%, var(--bg-1) 70%) fixed;
+      background-color:var(--bg-1);
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      max-width: 1100px;
+      margin: 36px auto 64px;
+      padding: 0 20px;
+    }
+
+    header{
+      text-align:center;
+      margin-bottom: 18px;
+    }
+    header h1{
+      margin: 0 0 6px;
+      font-weight:800;
+      font-size: clamp(26px, 3.6vw, 44px);
+      letter-spacing:.2px;
+      line-height:1.1;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      text-shadow: 0 0 32px rgba(125,211,252,.12), 0 0 22px rgba(167,139,250,.1);
+    }
+    header p{
+      margin: 0 auto;
+      opacity:.82;
+      max-width: 60ch;
+    }
+
+    .panel{
+      margin: 26px auto 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.04));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display:flex; gap:12px; align-items:center; justify-content:center;
+      box-shadow: 0 8px 36px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    .panel kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      border:1px solid rgba(255,255,255,.18);
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      padding: 2px 8px; border-radius: 8px; font-size: .95rem; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), var(--ring);
+      display:inline-flex; align-items:center; gap:6px;
+    }
+
+    .legend{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+    .legend span{ opacity:.9 }
+
+    /* --- Stage containing the image and hotspots --- */
+    .stage{
+      position: relative;
+      margin: 24px auto;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 22px;
+      box-shadow: 0 16px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+      max-width: 980px;
+    }
+
+    .kit{
+      position: relative;
+      margin: 0 auto;
+      max-width: 960px;
+      filter: drop-shadow(0 30px 40px rgba(0,0,0,.45));
+    }
+    .kit img{ display:block; width:100%; height:auto; border-radius:16px; }
+
+    /* --- Hotspots (clickable areas) --- */
+    .hotspot{
+      --x:50%; --y:50%; --size:14%;
+      position:absolute;
+      left:var(--x); top:var(--y);
+      translate:-50% -50%;
+      width:var(--size); aspect-ratio:1;
+      border:2px solid rgba(255,255,255,.28);
+      border-radius:50%;
+      background: radial-gradient(40% 40% at 50% 50%, rgba(255,255,255,.22), rgba(255,255,255,.04));
+      cursor:pointer;
+      box-shadow: 0 12px 36px rgba(0,0,0,.35);
+      transition: transform .12s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+      outline: none;
+      display:grid; place-items:center;
+      opacity:.55;
+      backdrop-filter: blur(1.5px);
+    }
+    .hotspot:hover, .hotspot:focus{ opacity:.95; transform: scale(1.02); border-color: rgba(125,211,252,.75); box-shadow: 0 6px 16px rgba(125,211,252,.25), 0 18px 60px rgba(0,0,0,.45); }
+    .hotspot:active{ transform: scale(.98); }
+
+    .hotspot .tag{
+      font-weight:700; font-size: clamp(10px, .9vw, 13px);
+      display:inline-flex; align-items:center; gap:.35em;
+      padding:.25em .55em; border-radius: 999px;
+      background: rgba(20,25,36,.72); border:1px solid rgba(255,255,255,.14);
+      box-shadow: var(--ring);
+      text-shadow: 0 1px 0 rgba(0,0,0,.35);
+      white-space: nowrap;
+    }
+    .hotspot .tag kbd{font-size:.9em; padding: 0 .45em; border-radius:6px; border:1px solid rgba(255,255,255,.24);}
+
+    /* Visual pulse when a sound plays */
+    .hotspot.playing{ animation: bang .40s ease-out; }
+    @keyframes bang{ from{ box-shadow: 0 0 0 0 rgba(125,211,252,.55), 0 18px 60px rgba(0,0,0,.5);} to{ box-shadow: 0 0 0 18px rgba(125,211,252,0), 0 18px 60px rgba(0,0,0,.5);} }
+
+    /* Minimal footer tips */
+    footer{ opacity:.75; text-align:center; margin-top:18px; font-size:.95rem; }
+
+    .controls{ display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+    .toggle{
+      appearance:none; width:48px; height:28px; border-radius:999px; position:relative; cursor:pointer;
+      background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.08));
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow: var(--ring);
+    }
+    .toggle:after{ content:""; position:absolute; inset:4px auto 4px 4px; width:20px; border-radius:999px; background:white; transition:left .18s ease; }
+    .toggle:checked{ background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .toggle:checked:after{ left:24px; }
+
+    .hint{ opacity:.8; font-size:.95rem; }
+
+    /* make hotspots optionally subtle */
+    .subtle .hotspot{ opacity:.2; border-color: rgba(255,255,255,.12); }
+    .subtle .hotspot:hover,.subtle .hotspot:focus{ opacity:.65; }
+
+    @media (max-width:680px){ .panel{display:block; text-align:center} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Play the Drums</h1>
+      <p>Click the parts of the kit or use your keyboard. Audio is synthesized on‑the‑fly — no samples required.</p>
+      <div class="panel legend" aria-hidden="true">
+        <span><kbd>Q</kbd> Crash L</span>
+        <span><kbd>W</kbd> Tom‑1</span>
+        <span><kbd>E</kbd> Crash R</span>
+        <span><kbd>R</kbd> Ride</span>
+        <span><kbd>A</kbd> Kick</span>
+        <span><kbd>S</kbd> Snare</span>
+        <span><kbd>D</kbd> Hi‑hat (closed)</span>
+        <span><kbd>F</kbd> Hi‑hat (open)</span>
+        <span><kbd>J</kbd> Tom‑1</span>
+        <span><kbd>K</kbd> Tom‑2</span>
+        <span><kbd>L</kbd> Floor tom</span>
+      </div>
+    </header>
+
+    <div class="controls">
+      <label class="hint">Show hotspot rings
+        <input id="toggleRings" class="toggle" type="checkbox" checked>
+      </label>
+    </div>
+
+    <main id="stage" class="stage">
+      <div class="kit" id="kit">
+        <!-- Replace the src below with your image filename (e.g., drumkit.png). Keep the aspect ratio for best alignment. -->
+        <img id="drum-img" src="drumkit.png" alt="Top‑down drum kit" />
+
+        <!-- Hotspots: positioned using percentages so they scale with the image. -->
+        <button class="hotspot" data-sound="crashL" style="--x:11%; --y:12%; --size:18%" aria-label="Crash Left"><span class="tag">Crash L <kbd>Q</kbd></span></button>
+
+        <button class="hotspot" data-sound="tom1" style="--x:34%; --y:24%; --size:15%" aria-label="High Tom"><span class="tag">Tom‑1 <kbd>W</kbd></span></button>
+
+        <button class="hotspot" data-sound="tom2" style="--x:63%; --y:24%; --size:15%" aria-label="Mid Tom"><span class="tag">Tom‑2 <kbd>K</kbd></span></button>
+
+        <button class="hotspot" data-sound="crashR" style="--x:86%; --y:12%; --size:18%" aria-label="Crash Right"><span class="tag">Crash R <kbd>E</kbd></span></button>
+
+        <button class="hotspot" data-sound="ride" style="--x:77%; --y:58%; --size:19%" aria-label="Ride"><span class="tag">Ride <kbd>R</kbd></span></button>
+
+        <button class="hotspot" data-sound="snare" style="--x:36%; --y:69%; --size:15%" aria-label="Snare"><span class="tag">Snare <kbd>S</kbd></span></button>
+
+        <button class="hotspot" data-sound="hihatClosed" style="--x:18%; --y:61%; --size:15%" aria-label="Hi‑hat closed"><span class="tag">Hi‑hat <kbd>D</kbd></span></button>
+
+        <button class="hotspot" data-sound="hihatOpen" style="--x:18%; --y:76%; --size:13%" aria-label="Hi‑hat open"><span class="tag">Open <kbd>F</kbd></span></button>
+
+        <button class="hotspot" data-sound="kick" style="--x:50%; --y:60%; --size:14%" aria-label="Kick"><span class="tag">Kick <kbd>A</kbd></span></button>
+
+        <button class="hotspot" data-sound="floor" style="--x:60%; --y:72%; --size:17%" aria-label="Floor Tom"><span class="tag">Floor <kbd>L</kbd></span></button>
+      </div>
+    </main>
+
+    <footer>
+      Tip: if you don’t hear anything at first, click anywhere in the page to enable audio in your browser.
+    </footer>
+  </div>
+
+  <script>
+    // --- Web Audio Drum Synth (compact but musical) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)({latencyHint:'interactive'});
+    let master, comp;
+    const initAudio = () => {
+      if (master) return;
+      master = audioCtx.createGain();
+      master.gain.value = 0.85;
+      comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -24; comp.knee.value = 30; comp.ratio.value = 12; comp.attack.value = 0.003; comp.release.value = 0.25;
+      master.connect(comp).connect(audioCtx.destination);
+    };
+
+    const now = () => audioCtx.currentTime;
+    const quickEnv = (gainNode, t0, peak=1, decay=.2) => {
+      gainNode.gain.cancelScheduledValues(t0);
+      gainNode.gain.setValueAtTime(0.0001, t0);
+      gainNode.gain.exponentialRampToValueAtTime(peak, t0 + 0.005);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+    };
+
+    const noiseBuffer = (()=>{ // white noise buffer cache
+      let buf = null;
+      return () => {
+        if (buf) return buf;
+        const sr = audioCtx.sampleRate, seconds = 2; // longer to reuse
+        buf = audioCtx.createBuffer(1, sr * seconds, sr);
+        const data = buf.getChannelData(0);
+        for (let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
+        return buf;
+      };
+    })();
+
+    function playKick(){
+      initAudio();
+      const t = now();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(140, t);
+      o.frequency.exponentialRampToValueAtTime(50, t + 0.45);
+      quickEnv(g, t, 1.3, 0.5);
+      o.connect(g).connect(master);
+      o.start(t); o.stop(t + 0.5);
+
+      // tiny click for attack
+      const click = audioCtx.createOscillator();
+      const cg = audioCtx.createGain();
+      click.type = 'square'; click.frequency.value = 2000;
+      quickEnv(cg, t, .35, .03);
+      click.connect(cg).connect(master);
+      click.start(t); click.stop(t+0.04);
+    }
+
+    function playSnare(){
+      initAudio();
+      const t = now();
+      const src = audioCtx.createBufferSource(); src.buffer = noiseBuffer();
+      const hp = audioCtx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value = 700;
+      const bp = audioCtx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.6;
+      const g = audioCtx.createGain(); quickEnv(g, t, 0.9, 0.22);
+      src.connect(hp).connect(bp).connect(g).connect(master);
+      src.start(t); src.stop(t + 0.25);
+      // body
+      const o = audioCtx.createOscillator(); o.type='triangle';
+      const og = audioCtx.createGain(); quickEnv(og, t, .45, .16);
+      o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(160, t+.12);
+      o.connect(og).connect(master); o.start(t); o.stop(t+.18);
+    }
+
+    function playHiHat(open=false){
+      initAudio();
+      const t = now();
+      const src = audioCtx.createBufferSource(); src.buffer = noiseBuffer();
+      const hp = audioCtx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value = 5000;
+      const g = audioCtx.createGain();
+      quickEnv(g, t, open?0.6:0.5, open?0.6:0.07);
+      src.connect(hp).connect(g).connect(master);
+      src.start(t); src.stop(t + (open?0.7:0.1));
+      // metallic partials
+      const freqs = [8000, 12000, 10000, 14000];
+      freqs.forEach((f,i)=>{
+        const o = audioCtx.createOscillator(); o.type='square'; o.frequency.value = f;
+        const og = audioCtx.createGain(); quickEnv(og, t, open?0.08:0.06, open?0.5:0.05);
+        o.connect(og).connect(master); o.start(t); o.stop(t+(open?0.6:0.08));
+      });
+    }
+
+    function playTom(freq){
+      initAudio();
+      const t = now();
+      const o = audioCtx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(freq*0.6, t + 0.35);
+      const g = audioCtx.createGain(); quickEnv(g, t, 0.9, 0.4);
+      o.connect(g).connect(master); o.start(t); o.stop(t + 0.4);
+    }
+
+    function playCrash(){
+      initAudio();
+      const t = now();
+      const src = audioCtx.createBufferSource(); src.buffer = noiseBuffer();
+      const hp = audioCtx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value = 2500;
+      const g = audioCtx.createGain(); quickEnv(g, t, 0.75, 1.2);
+      src.connect(hp).connect(g).connect(master);
+      src.start(t); src.stop(t+1.4);
+    }
+
+    function playRide(){
+      initAudio();
+      const t = now();
+      // ping
+      const o = audioCtx.createOscillator(); o.type='square'; o.frequency.value = 420;
+      const g = audioCtx.createGain(); quickEnv(g, t, .35, .5);
+      o.connect(g).connect(master); o.start(t); o.stop(t+.55);
+      // wash
+      const n = audioCtx.createBufferSource(); n.buffer = noiseBuffer();
+      const hp = audioCtx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value = 2000;
+      const ng = audioCtx.createGain(); quickEnv(ng, t, .5, .8);
+      n.connect(hp).connect(ng).connect(master); n.start(t); n.stop(t+1);
+    }
+
+    const SOUNDERS = {
+      kick: ()=> playKick(),
+      snare: ()=> playSnare(),
+      hihatClosed: ()=> playHiHat(false),
+      hihatOpen: ()=> playHiHat(true),
+      tom1: ()=> playTom(220),
+      tom2: ()=> playTom(180),
+      floor: ()=> playTom(130),
+      crashL: ()=> playCrash(),
+      crashR: ()=> playCrash(),
+      ride: ()=> playRide()
+    };
+
+    // Keyboard mapping
+    const KEYMAP = {
+      'A':'kick', 'S':'snare', 'D':'hihatClosed', 'F':'hihatOpen',
+      'Q':'crashL', 'E':'crashR', 'R':'ride',
+      'J':'tom1', 'K':'tom2', 'L':'floor', 'W':'tom1'
+    };
+
+    // Wire up hotspots
+    const kitEl = document.getElementById('kit');
+    const buttons = Array.from(document.querySelectorAll('.hotspot'));
+
+    const trigger = (name) => {
+      const fn = SOUNDERS[name];
+      if(!fn) return;
+      audioCtx.resume && audioCtx.resume();
+      fn();
+      // pulse visual
+      const btn = buttons.find(b=>b.dataset.sound===name);
+      if(btn){
+        btn.classList.remove('playing');
+        void btn.offsetWidth; // restart animation
+        btn.classList.add('playing');
+      }
+    };
+
+    kitEl.addEventListener('click', (e)=>{
+      const btn = e.target.closest('.hotspot');
+      if(!btn) return;
+      trigger(btn.dataset.sound);
+    });
+
+    window.addEventListener('keydown', (e)=>{
+      const key = e.key.toUpperCase();
+      const sound = KEYMAP[key];
+      if(!sound) return;
+      e.preventDefault();
+      trigger(sound);
+    });
+
+    // UI toggles
+    const ringsToggle = document.getElementById('toggleRings');
+    const stage = document.getElementById('stage');
+    const updateRings = () => stage.classList.toggle('subtle', !ringsToggle.checked);
+    ringsToggle.addEventListener('change', updateRings); updateRings();
+  </script>
+</body>
+</html>
